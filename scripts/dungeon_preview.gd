@@ -256,6 +256,15 @@ func _box(position_3d: Vector3, dimensions: Vector3, color: Color) -> void:
     instance.material_override = material
     instance.position = position_3d
     geometry.add_child(instance)
+    # Match physics geometry to visible modular boxes.
+    var body := StaticBody3D.new()
+    body.name = "Solid"
+    var collider := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collider.shape = shape
+    body.add_child(collider)
+    instance.add_child(body)
 
 func _reset_view() -> void:
     orbit_yaw = 0.8

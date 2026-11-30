@@ -2,6 +2,8 @@ name: 3DAssets live test
 on:
   push:
     branches: [test/3dassets-live]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

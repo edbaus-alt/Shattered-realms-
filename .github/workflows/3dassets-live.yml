@@ -1,0 +1,34 @@
+name: 3DAssets live test
+on:
+  push:
+    branches: [test/3dassets-live]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Search API
+        run: |
+          curl -fsSL --max-time 30 -D search.headers 'https://3dassets.dev/api/v1/assets?q=blacksmith&limit=5' -o search.json
+          python -c 'import json; d=json.load(open("search.json")); assert d["data"]; print("Results:",len(d["data"]))'
+      - name: Pack API
+        if: always()
+        run: |
+          curl -fsSL --max-time 30 -D pack.headers 'https://3dassets.dev/api/v1/packs/blacksmith-forge-and-armoury' -o pack.json
+          python -c 'import json; d=json.load(open("pack.json"))["data"]; assert len(d["assets"])==60; print("Assets:",len(d["assets"]))'
+      - name: GLB download
+        if: always()
+        run: |
+          curl -fsSL --max-time 30 -D model.headers 'https://cdn.3dassets.dev/assets/32785/v1/model.glb' -o model.glb
+          python -c 'import struct,pathlib; b=pathlib.Path("model.glb").read_bytes(); assert struct.unpack("<4sII",b[:12])==(b"glTF",2,len(b)); print("Valid GLB bytes:",len(b))'
+      - name: Browser origin headers
+        if: always()
+        run: |
+          for url in 'https://3dassets.dev/api/v1/assets?q=blacksmith&limit=5' 'https://cdn.3dassets.dev/assets/32785/v1/model.glb'; do
+            curl -fsSL --max-time 30 -H 'Origin: https://edbaus-alt.github.io' -D - -o /dev/null "$url"
+          done
